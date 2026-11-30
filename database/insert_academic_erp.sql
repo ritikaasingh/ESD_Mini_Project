@@ -77,5 +77,5 @@ INSERT INTO student_courses (student_id, course_id) VALUES
 
 -- >>> Replace these two emails with your real Google accounts <<<
 INSERT INTO app_users (email, full_name, role) VALUES
-('replace-with-admin@gmail.com', 'Admin User',  'ADMIN'),
-('replace-with-user@gmail.com',  'Normal User', 'USER');
+('ritika.official.acc@gmail.com', 'Admin User',  'ADMIN'),
+('rupamsahu123456@gmail.com',  'Normal User', 'USER');

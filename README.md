@@ -25,6 +25,10 @@ Login is **Google OAuth**. The role comes from the `app_users` table (one Google
 
 ```
 Mini_esd/
+├── setup.cmd / start.cmd / stop.cmd  double-click to set up, start and stop (see "How to run")
+├── scripts/                          the PowerShell code behind those three files
+├── .tools/                           portable Java/Maven/Node/MySQL, created by setup.cmd (git-ignored)
+│
 ├── database/                         SQL scripts (run in this order)
 │   ├── create_academic_erp.sql       1. tables + primary/unique/check constraints
 │   ├── alter_academic_erp.sql        2. foreign keys
@@ -62,43 +66,97 @@ React (TimetablePage) → api.js → Vite proxy (5173 → 8080)
 
 ---
 
-## Setup (one time)
+## Documents
 
-**Install:** Java 17+, Maven (or IntelliJ IDEA, which bundles it), Node.js 18+, MySQL 8.
+- [docs/Project_Guide.pdf](docs/Project_Guide.pdf): how the project works in simple terms, setup, demo checklist and viva notes
+- [docs/Database_Design.pdf](docs/Database_Design.pdf): Deliverable #2 (class diagram, OR mapping, database scripts)
 
-### 1. Database
-```bash
-mysql -u root -p < database/create_academic_erp.sql
-mysql -u root -p < database/alter_academic_erp.sql
-# edit the two emails at the bottom of insert_academic_erp.sql first!
-mysql -u root -p < database/insert_academic_erp.sql
-```
-(Or open each file in MySQL Workbench and run it.)
+---
 
-### 2. Google OAuth client
-1. Go to <https://console.cloud.google.com> → create a project.
-2. **APIs & Services → OAuth consent screen** → External → add both of your Gmail accounts as *test users*.
-3. **Credentials → Create credentials → OAuth client ID → Web application**
+## How to run this project (Windows)
+
+You only need **Windows 10/11 and an internet connection**. You don't need to install anything yourself.
+`setup.cmd` downloads *portable* copies of Java, Maven, Node.js and MySQL into a `.tools` folder
+inside the project. Nothing is installed on Windows and your PATH is not changed.
+To remove everything, delete the project folder.
+
+### 1. Put in the login emails (before the first setup)
+
+Open `database\insert_academic_erp.sql`. At the very bottom, replace `replace-with-admin@gmail.com` and
+`replace-with-user@gmail.com` with **two real Gmail accounts**, one ADMIN and one USER.
+Only these accounts can log in.
+
+### 2. Run the setup (once)
+
+Double-click **`setup.cmd`**. It downloads about 600 MB and takes 5–10 minutes the first time.
+It then creates the database, compiles the backend and installs the frontend packages.
+It is safe to run again.
+
+### 3. Create a Google OAuth client (once)
+
+At <https://console.cloud.google.com>, create a project and select it in the top bar. Then:
+
+1. **☰ → APIs & Services → OAuth consent screen → Get started**
+   - App name: `Academic ERP`, support email: your Gmail → **Next**
+   - Audience: **External** → **Next** → contact email → **Next** → tick the agreement → **Create**
+2. Left menu **Audience → Test users → + Add users**: add **both** Gmail accounts from step 1 → **Save**.
+3. Left menu **Clients → + Create client** → type **Web application**
    - Authorized JavaScript origins: `http://localhost:5173`
    - Authorized redirect URIs: `http://localhost:5173/login/oauth2/code/google`
-4. Copy the client ID and secret.
+   - **Create**, then copy the **Client ID** and **Client secret** (also download the JSON, because the secret may not be shown again).
+4. Open `backend\src\main\resources\secrets.properties` (created by setup) and paste them in:
+   ```properties
+   spring.security.oauth2.client.registration.google.client-id=<Client ID>
+   spring.security.oauth2.client.registration.google.client-secret=<Client secret>
+   ```
+   This file is in `.gitignore`, so it is never committed. Google can take ~5 minutes to activate a new client.
 
-### 3. Backend secrets
-Copy `backend/src/main/resources/secrets.properties.example` to `secrets.properties` in the same folder
-and fill in your MySQL password and the Google client ID/secret. This file is git-ignored.
+> Running this on a friend's computer? They can use the **same** Client ID/secret, because it only
+> works on `localhost`. Just add their Gmail accounts as *Test users* (step 3.2) and to step 1.
 
-### 4. Run
-```bash
-# terminal 1
-cd backend
-mvn spring-boot:run          # or run ErpApplication.java from IntelliJ
+### 4. Start / stop
 
-# terminal 2
-cd frontend
-npm install
-npm run dev
+| Action | Do this |
+|--------|---------|
+| Start  | Double-click **`start.cmd`**. It starts MySQL, opens a BACKEND and a FRONTEND window, then opens <http://localhost:5173> |
+| Stop   | Double-click **`stop.cmd`** |
+| Reload the database (e.g. after changing the emails in step 1) | Run `stop.cmd`, then in a terminal: `.\setup.cmd -ResetDatabase` |
+
+Always use port **5173** in the browser. Vite forwards `/api`, `/oauth2` and `/login/oauth2` to the
+backend on 8080, so the login cookie works without any CORS setup.
+
+The portable MySQL runs on port **3307** (user `root`, password `root`), so it never clashes with
+a MySQL that is already installed. To look at the data in MySQL Workbench, connect to `127.0.0.1:3307`.
+
+<details>
+<summary><b>Running it without the scripts (your own Java / Maven / Node / MySQL)</b></summary>
+
+Needs JDK 17+, Maven 3.9+, Node 18+ and MySQL 8 on PATH.
+
+```powershell
+# database (MySQL on 3306)
+mysql -u root -p -e "source database/create_academic_erp.sql; source database/alter_academic_erp.sql; source database/insert_academic_erp.sql;"
+
+# put your MySQL password + Google client id/secret in backend\src\main\resources\secrets.properties
+
+cd backend;  mvn spring-boot:run      # terminal 1
+cd frontend; npm install; npm run dev # terminal 2
 ```
-Open **http://localhost:5173** (always use 5173, not 8080).
+In PowerShell use `source` as shown. `mysql ... < file.sql` only works in `cmd` and bash.
+</details>
+
+### Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| Google: `Error 401: invalid_client` | The Client ID in `secrets.properties` is still the placeholder or was copied wrongly (step 3.4). Restart with `stop.cmd` + `start.cmd` after fixing. |
+| Google: `Error 400: redirect_uri_mismatch` | The redirect URI must be exactly `http://localhost:5173/login/oauth2/code/google`. |
+| Google: *Access blocked / app has not completed verification* | Add the Gmail account as a **Test user** (step 3.2). |
+| Login page says *not registered* | That Gmail isn't in the database. Fix step 1, then reload the database (see step 4). |
+| `start.cmd`: *Port 8080/5173 is already in use* | The app is already running, or another program uses the port. Run `stop.cmd` and try again. |
+| `setup.cmd`: *MySQL could not initialise* | Install the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe) and run `setup.cmd` again. |
+| BACKEND window: `Communications link failure` | MySQL is not running. Run `stop.cmd`, then `start.cmd`. |
+| Page loads but every request fails (502 / `ECONNREFUSED` in the FRONTEND window) | The backend is not running or still starting. Check the BACKEND window. |
 
 ---
 
