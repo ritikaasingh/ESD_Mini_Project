@@ -1,0 +1,15 @@
+# Secrets - never commit
+backend/src/main/resources/secrets.properties
+.env
+
+# Build output
+backend/target/
+frontend/node_modules/
+frontend/dist/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

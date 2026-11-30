@@ -1,0 +1,117 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #f4f6fb;
+  color: #1f2937;
+}
+
+h1, h2, h3 { margin: 0 0 0.5rem; }
+h2 { font-size: 1.15rem; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+.center { text-align: center; margin-top: 4rem; }
+.muted { color: #6b7280; margin: 0 0 0.75rem; }
+
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- header ---------- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.5rem;
+  background: #1e3a8a;
+  color: #fff;
+}
+.header h1 { font-size: 1.2rem; margin: 0; }
+.user-info { display: flex; align-items: center; gap: 0.75rem; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; }
+.badge {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+.badge-admin { background: #fde68a; color: #92400e; }
+
+/* ---------- login ---------- */
+.login-page { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.login-card { width: 380px; text-align: center; }
+
+/* ---------- buttons, inputs ---------- */
+.button, .button-secondary {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+.button { background: #2563eb; color: #fff; }
+.button:hover { background: #1d4ed8; }
+.button-secondary { background: rgba(255, 255, 255, 0.15); color: #fff; }
+.link-danger {
+  margin-top: 0.4rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #dc2626;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.field { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; }
+select, input {
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  min-width: 140px;
+}
+.form-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+
+.error   { color: #b91c1c; background: #fee2e2; padding: 0.6rem 0.8rem; border-radius: 6px; }
+.success { color: #166534; background: #dcfce7; padding: 0.6rem 0.8rem; border-radius: 6px; }
+
+/* ---------- timetable grid ---------- */
+.timetable { display: grid; gap: 0.75rem; }
+.day-column h3 {
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 0.4rem;
+  background: #eef2ff;
+  border-radius: 6px;
+}
+.slot {
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #2563eb;
+  border-radius: 6px;
+  padding: 0.6rem;
+  margin-bottom: 0.6rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.slot:hover { background: #f9fafb; }
+.slot.selected { background: #eff6ff; border-left-color: #f59e0b; }
+.slot-time { font-weight: 600; color: #1e3a8a; }
+.slot-course { margin: 0.2rem 0; }
+.slot-meta { color: #6b7280; }
+
+/* ---------- tables ---------- */
+.table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.table th, .table td { text-align: left; padding: 0.55rem; border-bottom: 1px solid #e5e7eb; }
+.table th { background: #f9fafb; }
+.table.clickable tbody tr { cursor: pointer; }
+.table.clickable tbody tr:hover { background: #f9fafb; }
+.table tr.selected { background: #eff6ff; }
